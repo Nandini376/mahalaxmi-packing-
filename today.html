@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Today's Report</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+
+body{
+  font-family: Arial;
+  padding: 10px;
+
+  background: url("bg.png") no-repeat center center fixed;
+  background-size: cover;
+
+  min-height: 100vh;
+}
+
+
+.nav{
+ text-align:center;
+ margin-bottom:5px;
+}
+
+.nav a{
+ margin:0 5px;
+ text-decoration:none;
+ font-weight:bold;
+}
+
+.box{
+ width:400px;
+ margin:auto;
+ background:white;
+ padding:8px;
+ border:2px solid black;
+}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ font-size:13px;
+}
+
+th{
+ background:#333;
+ color:white;
+ padding:5px;
+}
+
+td{
+ border:1px solid #999;
+ padding:4px;
+ text-align:center;
+}
+
+tr:nth-child(even){
+ background:#f2f2f2;
+}
+
+.total{
+ margin-top:6px;
+ font-weight:bold;
+}
+
+button{
+ padding:4px 8px;
+ cursor:pointer;
+background: #007bff;
+  color: #fff;
+
+
+}
+/* Bold and bigger text for all inputs */
+input {
+  font-size: 15px !important;
+  font-weight: bold !important;
+}
+
+/* Bold and bigger text for Quality dropdown */
+select {
+  font-size: 15px !important;
+  font-weight: bold !important;
+}
+
+/* Also bold dropdown options */
+select option {
+  font-weight: bold;
+}
+
+/* ===== PROFESSIONAL PACKING SLIP UI ===== */
+
+/* Main Box */
+.container{
+  background: #ffffff;
+  border: 2px solid #222;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+
+/* Header */
+h4{
+  color: #000;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+/* Labels */
+.form-row label{
+  color: #000;
+  font-weight: bold;
+}
+
+/* Inputs */
+input,
+select{
+  border: 1.5px solid #888;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 6px;
+}
+
+/* Focus */
+input:focus,
+select:focus{
+  outline: none;
+  border-color: #1e7bff;
+  box-shadow: 0 0 3px rgba(30,123,255,0.6);
+}
+
+/* Grid Numbers */
+.row span{
+  font-weight: bold;
+  color: #000;
+}
+
+/* Grid Hover */
+.row:hover{
+  background: #f3f7ff;
+  border-radius: 4px;
+}
+
+/* Totals Section */
+.form-row:last-of-type{
+  font-weight: bold;
+}
+
+/* Buttons */
+button{
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Save Button */
+#saveBtn{
+  background: #28a745;
+  color: #fff;
+}
+
+#saveBtn:hover{
+  background: #218838;
+}
+
+/* Print Button */
+#printBtn{
+  background: #007bff;
+  color: #fff;
+}
+
+#printBtn:hover{
+  background: #0069d9;
+}
+
+/* Navigation */
+.nav{
+  background: #f8f9fa;
+  border-bottom: 1px solid #ccc;
+  padding: 6px;
+}
+
+.nav a{
+  color: #000;
+  font-weight: bold;
+}
+
+.nav a:hover{
+  text-decoration: underline;
+}
+
+/* Footer */
+.footer{
+  margin-top: 6px;
+  padding-top: 4px;
+}
+
+/* Error */
+.error{
+  background: #ffecec !important;
+  border-color: red !important;
+}
+
+/* Center Nav Same Width as Slip */
+.nav{
+  max-width: 420px;
+  min-width: 380px;
+  margin: 0 auto 8px auto;
+  box-sizing: border-box;
+  border-radius: 10px !important;
+}
+/* Make Today Page Box Same as Other Pages */
+
+.box{
+  background: #ffffff;
+  border: 2px solid #222;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  max-width: 420px;
+  min-width: 380px;
+}
+
+/* Professional Table Design */
+
+table{
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+th{
+  background:  #28a745;
+  color: #fff;
+  font-weight: bold;
+}
+
+tr:hover{
+  background: #eef3ff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+<a href="index.html">Entry</a> |
+<a href="search.html">Search</a> |
+<a href="today.html">Today</a>
+</div>
+
+<div class="box">
+
+<h3>Today's Summary</h3>
+
+<input type="date" id="pickDate">
+<button onclick="load()">Search</button>
+
+
+<br><br>
+
+<table id="report">
+
+<thead>
+<tr>
+ <th>No</th>
+ <th>Party</th>
+ <th>Bale No</th>
+ <th>Quality</th>
+ <th>Mtrs</th>
+ <th>Print</th>
+</tr>
+</thead>
+
+<tbody id="body">
+</tbody>
+
+</table>
+
+<div class="total" id="total"></div>
+
+</div>
+
+<script>
+
+/* Firebase Config */
+const firebaseConfig={
+ apiKey:"AIzaSyDizU1Tppfos4zfk1hUxaQ8VE6BSunDm2Y",
+ authDomain:"mahalaxmi-packing.firebaseapp.com",
+ projectId:"mahalaxmi-packing"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+
+/* Elements */
+let pickDate=document.getElementById("pickDate");
+let tbody=document.getElementById("body");
+let total=document.getElementById("total");
+
+/* Default Date = Today */
+pickDate.value=new Date().toISOString().split("T")[0];
+
+/* Load Data */
+async function load(){
+
+ let d=pickDate.value;
+
+ tbody.innerHTML="";
+ total.innerHTML="";
+
+ let s=await db.collection("slips")
+ .where("date","==",d)
+ .get();
+
+ let count=0;
+ let meters=0;
+
+ if(s.empty){
+  total.innerHTML="No Records Found";
+  return;
+ }
+
+ let docs=s.docs.sort(
+  (a,b)=>b.data().created-a.data().created
+ );
+
+ docs.forEach(doc=>{
+
+  let x=doc.data();
+
+  count++;
+  meters+=Number(x.totalMtrs);
+
+  let tr=document.createElement("tr");
+
+  tr.innerHTML=`
+   <td>${count}</td>
+   <td>${x.party}</td>
+   <td>${x.baleNo}</td>
+   <td>${x.quality}</td>
+   <td>${x.totalMtrs}</td>
+   <td>
+    <button onclick="printSlip(${x.baleNo})">
+     Print
+    </button>
+   </td>
+  `;
+
+  tbody.appendChild(tr);
+
+ });
+
+ total.innerHTML=
+  "Total Slips: "+count+
+  " | Total Mtrs: "+meters.toFixed(2);
+}
+
+/* Print */
+function printSlip(bale){
+
+ window.open(
+  "index.html?bale="+bale,
+  "_blank"
+ );
+
+}
+
+
+
+
+/* First Load */
+load();
+
+
+</script>
+
+</body>
+</html>

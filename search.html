@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Search Slips</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+
+body{
+  font-family: Arial;
+  padding: 10px;
+
+  background: url("bg.png") no-repeat center center fixed;
+  background-size: cover;
+
+  min-height: 100vh;
+}
+
+.nav{
+ text-align:center;
+ margin-bottom:5px;
+}
+
+.box{
+ width:400px;
+ margin:auto;
+ background:white;
+ padding:8px;
+ border:2px solid black;
+}
+
+input,button{
+ width:100%;
+ padding:5px;
+ margin:3px 0;
+}
+
+.item{
+ padding:5px;
+ border-bottom:1px solid #ccc;
+ cursor:pointer;
+}
+
+.item:hover{
+ background:#eee;
+}
+/* Bold and bigger text for all inputs */
+input {
+  font-size: 15px !important;
+  font-weight: bold !important;
+}
+
+/* Bold and bigger text for Quality dropdown */
+select {
+  font-size: 15px !important;
+  font-weight: bold !important;
+}
+
+/* Also bold dropdown options */
+select option {
+  font-weight: bold;
+}
+
+/* ===== PROFESSIONAL PACKING SLIP UI ===== */
+
+/* Main Box */
+.container{
+  background: #ffffff;
+  border: 2px solid #222;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+
+/* Header */
+h4{
+  color: #000;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+/* Labels */
+.form-row label{
+  color: #000;
+  font-weight: bold;
+}
+
+/* Inputs */
+input,
+select{
+  border: 1.5px solid #888;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 6px;
+}
+
+/* Focus */
+input:focus,
+select:focus{
+  outline: none;
+  border-color: #1e7bff;
+  box-shadow: 0 0 3px rgba(30,123,255,0.6);
+}
+
+/* Grid Numbers */
+.row span{
+  font-weight: bold;
+  color: #000;
+}
+
+/* Grid Hover */
+.row:hover{
+  background: #f3f7ff;
+  border-radius: 4px;
+}
+
+/* Totals Section */
+.form-row:last-of-type{
+  font-weight: bold;
+}
+
+/* Buttons */
+button{
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Save Button */
+#saveBtn{
+  background: #28a745;
+  color: #fff;
+}
+
+#saveBtn:hover{
+  background: #218838;
+}
+
+/* Print Button */
+#printBtn{
+  background: #007bff;
+  color: #fff;
+}
+
+#printBtn:hover{
+  background: #0069d9;
+}
+
+/* Navigation */
+.nav{
+  background: #f8f9fa;
+  border-bottom: 1px solid #ccc;
+  padding: 6px;
+}
+
+.nav a{
+  color: #000;
+  font-weight: bold;
+}
+
+.nav a:hover{
+  text-decoration: underline;
+}
+
+/* Footer */
+.footer{
+  margin-top: 6px;
+  padding-top: 4px;
+}
+
+/* Error */
+.error{
+  background: #ffecec !important;
+  border-color: red !important;
+}
+
+/* Center Nav Same Width as Slip */
+.nav{
+  max-width: 420px;
+  min-width: 380px;
+  margin: 0 auto 8px auto;
+  box-sizing: border-box;
+  border-radius: 10px !important;
+}
+
+/* Make Search Box Same as Packing Slip */
+
+.box{
+  background: #ffffff;
+  border: 2px solid #222;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  max-width: 420px;
+  min-width: 380px;
+}
+/* Search Button Style */
+
+.box button{
+  background: #28a745;
+  color: #fff;
+  border-radius: 20px;
+}
+
+.box button:hover{
+ background: #218838;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+<a href="index.html">Entry</a> |
+<a href="search.html">Search</a> |
+<a href="today.html">Today</a>
+</div>
+
+<div class="box">
+
+<input id="q" placeholder="Enter Party Name">
+
+<button onclick="search()">Search</button>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+
+const firebaseConfig={
+ apiKey:"AIzaSyDizU1Tppfos4zfk1hUxaQ8VE6BSunDm2Y",
+ authDomain:"mahalaxmi-packing.firebaseapp.com",
+ projectId:"mahalaxmi-packing"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+
+async function search(){
+
+ let v=q.value.trim().toLowerCase();
+
+ if(!v){
+   alert("Enter Party Name First");
+   return;
+ }
+
+ let s=await db.collection("slips")
+ .where("partySearch",">=",v)
+ .where("partySearch","<=",v+"\uf8ff")
+ .orderBy("partySearch")
+ .get();
+
+ list.innerHTML="";
+
+ if(s.empty){
+  list.innerHTML="No Records Found";
+  return;
+ }
+
+ s.forEach(d=>{
+
+  let x=d.data();
+
+  let div=document.createElement("div");
+  div.className="item";
+
+  div.innerHTML=
+   "<b>"+x.party+"</b><br>"+
+   x.quality+" | Bale "+x.baleNo+" | "+x.date+
+   "<br>Mtrs: "+x.totalMtrs+
+   " <button onclick='openSlip("+x.baleNo+")'>Print</button>";
+
+  list.appendChild(div);
+
+ });
+
+}
+
+/* Open for Print */
+function openSlip(bale){
+
+ location.href="index.html?bale="+bale;
+}
+
+</script>
+</body>
+</html>

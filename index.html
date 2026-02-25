@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Packing Entry</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+
+body{
+  font-family: Arial;
+  padding: 10px;
+
+  background: url("bg.png") no-repeat center center fixed;
+  background-size: cover;
+
+  min-height: 100vh;
+}
+
+.nav{text-align:center;margin-bottom:5px;}
+.nav a{margin:0 5px;text-decoration:none;font-weight:bold;}
+
+.container{
+  width:100%;
+  max-width:420px;
+  min-width:380px;
+  margin:auto;
+  background:white;
+  border:2px solid black;
+  padding:6px;
+  box-sizing:border-box;
+}
+
+.date-input{width:120px !important;flex:none !important;}
+
+@media print{
+
+  @page{
+    size:105mm 148mm;
+    margin:6mm;
+  }
+
+  body{
+    background:white;
+  }
+
+  .no-print{
+    display:none;
+  }
+
+  .container{
+    width:100% !important;
+    box-sizing:border-box;
+  }
+}
+
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  column-gap:12px;
+  row-gap:4px;
+}
+
+.row{display:flex;align-items:center;}
+.row span{width:28px;text-align:right;margin-right:4px;font-weight:bold;}
+
+input,select{
+  width:100%;
+  font-size:12px;
+  box-sizing:border-box;
+  padding:2px 4px;
+}
+
+.footer{text-align:center;margin-top:3px;}
+
+.form-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:4px;
+}
+
+.form-row label{
+  min-width:55px;
+  font-weight:bold;
+  margin-right:6px;
+}
+
+.small-input{width:70px !important;flex:none !important;}
+
+.error{border:2px solid red !important;background:#ffe6e6;}
+
+/* ===== PROFESSIONAL PACKING SLIP UI ===== */
+
+/* Main Box */
+.container{
+  background: #ffffff;
+  border: 2px solid #222;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+
+/* Header */
+h4{
+  color: #000;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+/* Labels */
+.form-row label{
+  color: #000;
+  font-weight: bold;
+}
+
+/* Inputs */
+input,
+select{
+  border: 1.5px solid #888;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 6px;
+}
+
+/* Focus */
+input:focus,
+select:focus{
+  outline: none;
+  border-color: #1e7bff;
+  box-shadow: 0 0 3px rgba(30,123,255,0.6);
+}
+
+/* Grid Numbers */
+.row span{
+  font-weight: bold;
+  color: #000;
+}
+
+/* Grid Hover */
+.row:hover{
+  background: #f3f7ff;
+  border-radius: 4px;
+}
+
+/* Totals Section */
+.form-row:last-of-type{
+  font-weight: bold;
+}
+
+/* Buttons */
+button{
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Save Button */
+#saveBtn{
+  background: #28a745;
+  color: #fff;
+}
+
+#saveBtn:hover{
+  background: #218838;
+}
+
+/* Print Button */
+#printBtn{
+  background: #007bff;
+  color: #fff;
+}
+
+#printBtn:hover{
+  background: #0069d9;
+}
+
+/* Navigation */
+.nav{
+  background: #f8f9fa;
+  border-bottom: 1px solid #ccc;
+  padding: 6px;
+}
+
+.nav a{
+  color: #000;
+  font-weight: bold;
+}
+
+.nav a:hover{
+  text-decoration: underline;
+}
+
+/* Footer */
+.footer{
+  margin-top: 6px;
+  padding-top: 4px;
+}
+
+/* Error */
+.error{
+  background: #ffecec !important;
+  border-color: red !important;
+}
+
+/* Center Nav Same Width as Slip */
+.nav{
+  max-width: 420px;
+  min-width: 380px;
+  margin: 0 auto 8px auto;
+  box-sizing: border-box;
+  border-radius: 10px !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="nav no-print">
+<a href="entry.html">Entry</a> |
+<a href="search.html">Search</a> |
+<a href="today.html">Today</a>
+</div>
+
+<div class="container">
+<h4 align="center">|| MAHALAXMI FASHION ||<br></h4>
+
+<h4 align="center">|| Shri Ganeshay Namaha ||<br>⭕ PACKING SLIP ⭕</h4>
+
+<div class="form-row">
+<label>Party:</label>
+<input id="party">
+</div>
+
+<div class="form-row">
+<label>Bale No:</label>
+<input id="baleNo" class="small-input" readonly>
+
+<label>Date:</label>
+<input id="date" class="date-input" readonly>
+</div>
+
+<hr>
+
+<div class="grid" id="grid"></div>
+
+<hr>
+
+<div class="form-row">
+<label>Total Take:</label>
+<input id="totalTake" class="small-input" readonly>
+
+<label>Total Mtrs:</label>
+<input id="totalMtrs" class="small-input" readonly>
+</div>
+
+<br>
+
+<div class="form-row">
+<label>Quality:</label>
+<select id="quality">
+
+<optgroup label="89 CM QUALITIES">
+<option>89 CM FANTON</option>
+<option>89 CM VARDAN KHADI</option>
+<option>89 CM EVEREST STRIPE</option>
+<option>89 CM AZAD KHADI</option>
+<option>89 CM LONDON KHADI</option>
+<option>89 CM SWAGAT KHADI</option>
+<option>89 CM GANDHI KHADI</option>
+<option>89 CM PRIDE JARI</option>
+<option>89 CM TAIMUR ALI</option>
+<option>89 CM FOUR SQUARE</option>
+<option>89 CM MIRACLE KHADI</option>
+<option>89 CM 100 LEE</option>
+<option>89 CM 40 LEE</option>
+<option>89 CM 80 LEE</option>
+<option>89 CM GOODWILL</option>
+<option>89 CM APPLE BUTTA</option>
+<option>89 CM BETAAB</option>
+<option>89 CM KASHMIR SATEEN</option>
+<option>89 CM DECCAN KHADI</option>
+<option>89 CM PIN COAD</option>
+<option>89 CM SUPER LANE</option>
+<option>89 CM URBAN KHADI</option>
+<option>89 CM VIRASAT KHADI</option>
+<option>89 CM CLASSIC</option>
+<option>89 CM SHANAYA KHADI</option>
+<option>89 CM JANNAT SATEEN</option>
+<option>89 CM DREAM-11</option>
+<option>89 CM CHANDNI KHADI</option>
+<option>89 CM MICROMAN</option>
+<option>89 CM RUSSIAN SILK</option>
+<option>89 CM TURKISH KHADI</option>
+<option>89 CM CRESENT KHADI</option>
+<option>89 CM VENILA</option>
+<option>89 CM DISCOVER</option>
+</optgroup>
+
+<optgroup label='58" QUALITIES'>
+<option>148 CM 44 LEE</option>
+<option>148 CM 110 LEE</option>
+<option>148 CM 120 LEE</option>
+<option>148 CM 130 LEE</option>
+<option>148 CM 160 LEE</option>
+<option>148 CM 180 LEE</option>
+<option>148 CM 190 LEE</option>
+<option>148 CM CIAZ</option>
+<option>148 CM VISTARA</option>
+<option>148 CM BELGIUM</option>
+<option>148 CM ROMIYO</option>
+<option>148 CM PARIS</option>
+<option>148 CM ZURICH</option>
+</optgroup>
+
+<optgroup label="89 CM LAWN QUALITIES">
+<option>89 CM SHEHANSHAH</option>
+<option>89 CM PRINCE</option>
+<option>89 CM RIYASAT</option>
+<option>89 CM GIZA LAWN</option>
+<option>89 CM RAEES</option>
+</optgroup>
+
+
+</select>
+</div>
+
+<br>
+
+<div class="form-row">
+<label>Note:</label>
+<input id="note">
+</div>
+
+<div class="footer no-print">
+<button id="saveBtn" onclick="saveSlip()">Save</button>
+<button id="printBtn" onclick="window.print()" disabled>Print</button>
+</div>
+
+</div>
+
+<script>
+
+/* Firebase */
+const firebaseConfig = {
+  apiKey: "AIzaSyDizU1Tppfos4zfk1hUxaQ8VE6BSunDm2Y",
+  authDomain: "mahalaxmi-packing.firebaseapp.com",
+  projectId: "mahalaxmi-packing"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* Date */
+date.value = new Date().toISOString().split("T")[0];
+
+/* Create Items */
+let g = document.getElementById("grid");
+
+for(let i=1;i<=16;i++){
+
+ let d = document.createElement("div");
+ d.className="row";
+
+ d.innerHTML = `
+ <span>${i}.</span>
+ <input id="item${i}" type="text"
+  onblur="calc()"
+  oninput="if(this.id!=='item1') calc()"
+  >`;
+
+ g.appendChild(d);
+}
+
+/* Load Bale */
+async function loadBale(){
+
+ let s = await db.collection("slips")
+ .orderBy("baleNo","desc").limit(1).get();
+
+ baleNo.value = s.empty ? 1 : s.docs[0].data().baleNo + 1;
+}
+
+/* Check Print */
+checkLoad();
+
+async function checkLoad(){
+
+ let p = new URLSearchParams(location.search);
+
+ if(p.has("bale")){
+
+  let b = +p.get("bale");
+
+  let s = await db.collection("slips")
+  .where("baleNo","==",b).limit(1).get();
+
+  if(!s.empty){
+   loadSlip(s.docs[0].data());
+   printBtn.disabled=false;
+   saveBtn.disabled=true;
+   return;
+  }
+ }
+
+ loadBale();
+}
+
+/* Load Slip */
+function loadSlip(d){
+
+ party.value=d.party;
+ baleNo.value=d.baleNo;
+ date.value=d.date;
+ quality.value=d.quality;
+ note.value=d.note;
+
+ let inputs=document.querySelectorAll(".grid input");
+
+ inputs.forEach((i,idx)=>{
+
+  if(idx===0 && d.raw1){
+    i.value=d.raw1;
+  }
+  else{
+    i.value=d.mtrs[idx] || "";
+  }
+
+ });
+
+ setTimeout(calc,100);
+}
+
+/* Calc */
+function calc(){
+
+ let sum=0,count=0;
+
+ let inputs=document.querySelectorAll(".grid input");
+
+ inputs.forEach((input,index)=>{
+
+  let v=input.value.trim();
+
+  input.classList.remove("error");
+
+  if(!v) return;
+
+  if(index===0){
+
+   let m=v.match(/^(\d+(\.\d+)?)[xX\*](\d+)$/);
+
+   if(m){
+
+    let a=parseFloat(m[1]);
+    let b=parseInt(m[3]);
+
+    let t=a*b;
+
+    input.value=a+" × "+b+" = "+t;
+
+    sum+=t;
+    count+=b;
+    return;
+   }
+
+   if(v.includes("×")){
+
+    let p=v.match(/×\s*(\d+)\s*=\s*(\d+)/);
+
+    if(p){
+     count+=+p[1];
+     sum+=+p[2];
+     return;
+    }
+   }
+
+   let n=parseFloat(v);
+
+   if(!isNaN(n)){
+    sum+=n;
+    count++;
+    return;
+   }
+
+   showError(input);
+   return;
+  }
+
+  if(/[xX\*]/.test(v)){
+   showError(input);
+   return;
+  }
+
+  let n=parseFloat(v);
+
+  if(!isNaN(n)){
+   sum+=n;
+   count++;
+   return;
+  }
+
+  showError(input);
+
+ });
+
+ totalMtrs.value=sum.toFixed(2);
+ totalTake.value=count;
+}
+
+/* Edit Formula */
+document.addEventListener("focusin",e=>{
+
+ if(e.target.id==="item1"){
+
+  let v=e.target.value;
+
+  if(v.includes("×")){
+
+   let a=v.split("×")[0].trim();
+   let b=v.split("×")[1].split("=")[0].trim();
+
+   e.target.value=a+"x"+b;
+  }
+ }
+});
+
+/* Save */
+async function saveSlip(){
+
+ if(saveBtn.disabled) return;
+
+ if(!party.value){
+  alert("Enter Party");
+  return;
+ }
+
+ saveBtn.disabled=true;
+
+ let m=[];
+ let raw1=item1.value;
+
+ document.querySelectorAll(".grid input").forEach(i=>{
+  m.push(i.value||"");
+ });
+
+ await db.collection("slips").add({
+
+  party:party.value,
+  partySearch:party.value.toLowerCase(),
+  baleNo:+baleNo.value,
+  date:date.value,
+  quality:quality.value,
+
+  mtrs:m,
+  raw1:raw1,
+
+  totalTake:totalTake.value,
+  totalMtrs:totalMtrs.value,
+  note:note.value,
+  created:Date.now()
+
+ });
+
+ printBtn.disabled=false;
+ alert("Saved");
+}
+
+/* Error */
+function showError(el){
+
+ el.classList.add("error");
+ alert("Wrong format! Use: 21x26 in first row only");
+
+}
+
+</script>
+
+</body>
+</html>
